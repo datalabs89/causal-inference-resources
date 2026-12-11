@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Referensi Kausal Inferensi — DiD, PSM, SCM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fbfbfa; --panel:#ffffff; --ink:#1a1a18; --ink-2:#56564f; --ink-3:#8a8a80;
+  --line:#e6e5e0; --line-2:#d5d4cd;
+  --accent:#1f5f4b; --accent-soft:#e8f1ed; --accent-ink:#154434;
+  --warn:#8a5a00; --warn-soft:#fdf3e0;
+  --danger:#9b2c2c; --danger-soft:#fbeaea;
+  --code-bg:#f4f3ef;
+  --radius:10px;
+  --shadow:0 1px 2px rgba(0,0,0,.04), 0 4px 14px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#141412; --panel:#1c1c19; --ink:#eceae4; --ink-2:#a8a69c; --ink-3:#78766d;
+    --line:#2e2e29; --line-2:#3d3d37;
+    --accent:#6ecfa8; --accent-soft:#1b2f28; --accent-ink:#a8e6cb;
+    --warn:#e0b45e; --warn-soft:#2e2517;
+    --danger:#f08a8a; --danger-soft:#2f1c1c;
+    --code-bg:#232320;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 4px 14px rgba(0,0,0,.25);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:15px; line-height:1.65; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1080px; margin:0 auto; padding:0 20px 80px}
+
+/* header */
+header{border-bottom:1px solid var(--line); background:var(--panel); margin-bottom:32px}
+.hd{max-width:1080px; margin:0 auto; padding:40px 20px 30px}
+.eyebrow{
+  font-size:11px; font-weight:600; letter-spacing:.1em; text-transform:uppercase;
+  color:var(--accent); margin:0 0 10px
+}
+h1{font-size:clamp(26px,4vw,36px); line-height:1.2; margin:0 0 14px; letter-spacing:-.02em; font-weight:700}
+.lede{font-size:16px; color:var(--ink-2); margin:0 0 18px; max-width:66ch}
+.hd-meta{display:flex; flex-wrap:wrap; gap:8px 14px; font-size:13px; color:var(--ink-3)}
+.hd-meta span{display:inline-flex; align-items:center; gap:6px}
+.dot{width:5px;height:5px;border-radius:50%;background:var(--line-2);display:inline-block}
+
+/* controls */
+.controls{
+  position:sticky; top:0; z-index:20; background:var(--bg);
+  padding:14px 0; border-bottom:1px solid var(--line); margin-bottom:26px;
+}
+.ctl-row{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+.search{
+  flex:1 1 260px; min-width:200px; position:relative;
+}
+.search input{
+  width:100%; padding:10px 14px 10px 38px; font:inherit; font-size:14px;
+  background:var(--panel); color:var(--ink);
+  border:1px solid var(--line-2); border-radius:8px; outline:none;
+}
+.search input:focus{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
+.search svg{position:absolute; left:12px; top:50%; transform:translateY(-50%); opacity:.45}
+.tabs{display:flex; gap:6px; flex-wrap:wrap}
+.tab{
+  padding:9px 14px; font:inherit; font-size:13px; font-weight:500; cursor:pointer;
+  background:var(--panel); color:var(--ink-2);
+  border:1px solid var(--line-2); border-radius:8px;
+}
+.tab:hover{border-color:var(--ink-3); color:var(--ink)}
+.tab[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:#fff}
+@media (prefers-color-scheme:dark){.tab[aria-pressed="true"]{color:#0d1f19}}
+.count{font-size:13px; color:var(--ink-3); margin:10px 0 0}
+
+/* section */
+section{margin-bottom:44px; scroll-margin-top:96px}
+h2{
+  font-size:13px; font-weight:700; letter-spacing:.08em; text-transform:uppercase;
+  color:var(--accent); margin:0 0 6px; padding-top:8px
+}
+.sec-note{color:var(--ink-2); font-size:14px; margin:0 0 20px; max-width:72ch}
+h3{font-size:16px; margin:28px 0 14px; font-weight:600; letter-spacing:-.01em}
+
+/* cards */
+.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(310px,1fr)); gap:14px}
+.card{
+  background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+  padding:16px; box-shadow:var(--shadow); display:flex; flex-direction:column; gap:9px;
+}
+.card-top{display:flex; justify-content:space-between; align-items:flex-start; gap:10px}
+.card a.name{
+  color:var(--ink); text-decoration:none; font-weight:600; font-size:14.5px;
+  font-family:"JetBrains Mono",ui-monospace,monospace; word-break:break-all; line-height:1.4
+}
+.card a.name:hover{color:var(--accent); text-decoration:underline}
+.stars{
+  font-size:12px; font-weight:600; color:var(--ink-2); white-space:nowrap;
+  background:var(--code-bg); padding:2px 8px; border-radius:20px; flex-shrink:0
+}
+.card p{margin:0; font-size:13.5px; color:var(--ink-2)}
+.tags{display:flex; flex-wrap:wrap; gap:5px; margin-top:auto; padding-top:4px}
+.tag{
+  font-size:11px; font-weight:600; padding:2px 8px; border-radius:5px;
+  background:var(--code-bg); color:var(--ink-2); letter-spacing:.02em
+}
+.tag.lang{background:var(--accent-soft); color:var(--accent-ink)}
+.tag.cran{background:var(--accent-soft); color:var(--accent-ink)}
+.tag.gh{background:var(--warn-soft); color:var(--warn)}
+.tag.dead{background:var(--danger-soft); color:var(--danger)}
+code{
+  font-family:"JetBrains Mono",ui-monospace,monospace; font-size:12.5px;
+  background:var(--code-bg); padding:1.5px 6px; border-radius:4px; color:var(--ink)
+}
+.cmd{
+  display:block; font-family:"JetBrains Mono",ui-monospace,monospace; font-size:12px;
+  background:var(--code-bg); padding:9px 11px; border-radius:6px; color:var(--ink);
+  overflow-x:auto; white-space:pre; border:1px solid var(--line)
+}
+.date{font-size:11.5px; color:var(--ink-3); font-variant-numeric:tabular-nums}
+
+/* callout */
+.callout{
+  background:var(--panel); border:1px solid var(--line); border-left:3px solid var(--warn);
+  border-radius:var(--radius); padding:16px 18px; margin:22px 0
+}
+.callout.danger{border-left-color:var(--danger)}
+.callout strong{font-weight:600}
+.callout p{margin:0 0 10px; font-size:14px; color:var(--ink-2)}
+.callout p:last-child{margin-bottom:0}
+.callout ol,.callout ul{margin:8px 0 0; padding-left:22px; font-size:14px; color:var(--ink-2)}
+.callout li{margin-bottom:7px}
+
+/* table */
+.tw{overflow-x:auto; border:1px solid var(--line); border-radius:var(--radius); background:var(--panel)}
+table{width:100%; border-collapse:collapse; font-size:13.5px; min-width:560px}
+th{
+  text-align:left; font-weight:600; font-size:11.5px; letter-spacing:.05em;
+  text-transform:uppercase; color:var(--ink-3); padding:11px 14px;
+  border-bottom:1px solid var(--line-2); background:var(--code-bg); white-space:nowrap
+}
+td{padding:11px 14px; border-bottom:1px solid var(--line); color:var(--ink-2); vertical-align:top}
+tr:last-child td{border-bottom:none}
+td:first-child{color:var(--ink); font-weight:500}
+tbody tr:hover{background:var(--code-bg)}
+
+/* blog list */
+.blist{display:flex; flex-direction:column; gap:10px}
+.bitem{
+  background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+  padding:15px 17px; box-shadow:var(--shadow)
+}
+.bitem a{color:var(--accent-ink); text-decoration:none; font-weight:600; font-size:15px}
+.bitem a:hover{text-decoration:underline}
+.bitem p{margin:6px 0 0; font-size:13.5px; color:var(--ink-2)}
+.bitem .why{
+  margin-top:9px; padding-top:9px; border-top:1px dashed var(--line-2);
+  font-size:13px; color:var(--ink-2)
+}
+.bitem .why b{color:var(--ink); font-weight:600}
+
+footer{
+  border-top:1px solid var(--line); padding-top:24px; margin-top:50px;
+  font-size:13px; color:var(--ink-3)
+}
+footer p{margin:0 0 9px}
+.empty{
+  text-align:center; padding:50px 20px; color:var(--ink-3); font-size:14px
+}
+a{color:var(--accent-ink)}
+@media (max-width:640px){
+  .grid{grid-template-columns:1fr}
+  .hd{padding:28px 16px 22px}
+  .wrap{padding:0 16px 60px}
+  body{font-size:14.5px}
+}
+@media print{
+  .controls{display:none} .card{break-inside:avoid} header{margin-bottom:16px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hd">
+    <p class="eyebrow">Direktori Terverifikasi</p>
+    <h1>Referensi Kausal Inferensi</h1>
+    <p class="lede">Paket, repositori, dan blog untuk <strong>Difference-in-Differences</strong>, <strong>Propensity Score Matching</strong>, dan <strong>Synthetic Control Method</strong> — dengan perintah pemasangan yang disalin dari README resmi, bukan dikarang.</p>
+    <div class="hd-meta">
+      <span><span class="dot"></span> Data GitHub per 11 Desember 2026</span>
+      <span><span class="dot"></span> Semua tautan diperiksa status HTTP-nya</span>
+      <span><span class="dot"></span> <a href="https://github.com/datalabs89/causal-inference-resources">Lihat di GitHub</a></span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="callout danger">
+    <p><strong>Tiga jebakan yang paling sering bikin salah.</strong></p>
+    <ol>
+      <li><code>synthdid</code>, <code>augsynth</code>, dan <code>sdid</code> <strong>tidak ada di CRAN.</strong> Ketiganya sering dikutip seolah paket CRAN. Pemasangannya lewat GitHub — sudah diverifikasi satu per satu.</li>
+      <li><code>pip install pscore-match</code> <strong>akan gagal.</strong> Paket <code>pscore_match</code> tidak pernah dirilis ke PyPI; hanya bisa dari GitHub.</li>
+      <li><strong>Estimand antar-paket tidak sebanding.</strong> Dua paket yang sama-sama mengklaim "DiD dengan staggered adoption" bisa menargetkan parameter berbeda, dan estimator yang sama bisa memberi angka berbeda antar-software. Pilih dari desain dan target parameter, bukan popularitas.</li>
+    </ol>
+  </div>
+
+  <div class="controls">
+    <div class="ctl-row">
+      <label class="search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input type="search" id="q" placeholder="Cari paket, bahasa, atau kata kunci… (mis. csdid, Python, staggered)" autocomplete="off">
+      </label>
+      <div class="tabs" role="group" aria-label="Filter kategori">
+        <button class="tab" data-f="all" aria-pressed="true">Semua</button>
+        <button class="tab" data-f="did" aria-pressed="false">DiD</button>
+        <button class="tab" data-f="psm" aria-pressed="false">PSM</button>
+        <button class="tab" data-f="scm" aria-pressed="false">SCM</button>
+        <button class="tab" data-f="learn" aria-pressed="false">Blog</button>
+      </div>
+    </div>
+    <p class="count" id="count"></p>
+  </div>
+
+  <section id="did">
+    <h2>Difference-in-Differences</h2>
+    <p class="sec-note">Estimator modern yang tahan terhadap masalah staggered adoption dan efek heterogen. Paket R paling matang; Python mengejar cepat lewat <code>pyfixest</code> dan <code>diff-diff</code>.</p>
+
+    <h3>R</h3>
+    <div class="grid" id="g-did-r"></div>
+
+    <h3>Python</h3>
+    <div class="grid" id="g-did-py"></div>
+
+    <h3>Stata — <code>ssc install</code></h3>
+    <div class="tw">
+      <table>
+        <thead><tr><th>Paket</th><th>Untuk apa</th></tr></thead>
+        <tbody>
+          <tr><td><code>csdid</code>, <code>csdid2</code></td><td>Callaway–Sant'Anna di Stata</td></tr>
+          <tr><td><code>did_imputation</code></td><td>Borusyak–Jaravel–Spiess</td></tr>
+          <tr><td><code>did_multiplegt_dyn</code></td><td>de Chaisemartin–D'Haultfœuille; mendukung treatment on/off</td></tr>
+          <tr><td><code>did2s</code></td><td>Two-stage DiD</td></tr>
+          <tr><td><code>eventstudyinteract</code></td><td>Sun–Abraham (2021) interaction-weighted</td></tr>
+          <tr><td><code>xtevent</code></td><td>Event study, banyak periode</td></tr>
+          <tr><td><code>sdid</code>, <code>hdidregress</code></td><td>Synthetic DiD; Honest DiD</td></tr>
+          <tr><td><code>staggered</code></td><td>Roth–Sant'Anna (2023), treatment timing acak</td></tr>
+          <tr><td><code>stackedev</code></td><td>Stacked event study</td></tr>
+          <tr><td><code>jwdid</code>, <code>wooldid</code>, <code>lpdid</code></td><td>Estimator heterogeneity-robust alternatif</td></tr>
+          <tr><td><code>bacondecomp</code></td><td>Diagnostik wajib sebelum percaya TWFE</td></tr>
+          <tr><td><code>drdid</code></td><td>Versi Stata DRDID</td></tr>
+          <tr><td><code>fect</code></td><td>Interactive fixed effects</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout">
+      <p>Arsip SSC Boston College tidak bisa diverifikasi dari lingkungan tempat daftar ini disusun, jadi paket Stata dicantumkan berdasarkan nama. Semuanya terpasang normal lewat <code>ssc install &lt;nama&gt;</code>.</p>
+    </div>
+
+    <h3>Kode dan replikasi</h3>
+    <div class="grid" id="g-did-code"></div>
+  </section>
+
+  <section id="psm">
+    <h2>Propensity Score Matching</h2>
+    <p class="sec-note">Trio <strong>MatchIt + WeightIt + cobalt</strong> menutup hampir semua kebutuhan di R — semuanya CRAN, semuanya aktif, dan dirancang untuk dipakai bersama. Pilihan Python jauh lebih lemah: tidak ada padanan MatchIt.</p>
+    <div class="grid" id="g-psm"></div>
+    <div class="callout">
+      <p><strong>Kalau bekerja di Python dan butuh matching serius</strong>, jalur yang paling tidak menyakitkan adalah menjalankan R lewat <code>rpy2</code> atau mengekspor data ke R, bukan memaksakan paket Python yang tidak dirawat.</p>
+    </div>
+  </section>
+
+  <section id="scm">
+    <h2>Synthetic Control Method</h2>
+    <p class="sec-note">Untuk kasus dengan sedikit unit terawasi — satu provinsi, satu negara, satu wilayah pemasaran. <code>augsynth</code> untuk donor pool yang tidak seimbang, <code>gsynth</code> kalau ada banyak unit terawasi, <code>CausalPy</code> untuk pendekatan Bayesian.</p>
+    <div class="grid" id="g-scm"></div>
+  </section>
+
+  <section id="learn">
+    <h2>Blog dan sumber belajar</h2>
+    <p class="sec-note">Lima sumber di bawah ini sudah cukup menutup ketiga metode dari konsep sampai implementasi. Sisanya untuk topik spesifik.</p>
+
+    <h3>Titik masuk terbaik</h3>
+    <div class="blist" id="g-learn-main"></div>
+
+    <h3>Blog yang lebih spesifik</h3>
+    <div class="blist" id="g-learn-more"></div>
+
+    <h3>Daftar paket resmi</h3>
+    <div class="grid" id="g-learn-lists"></div>
+  </section>
+
+  <section id="umbrella">
+    <h2>Repositori payung dan bahan ajar</h2>
+    <div class="grid" id="g-umbrella"></div>
+  </section>
+
+  <section id="catatan">
+    <h2>Catatan</h2>
+    <div class="callout">
+      <ul>
+        <li><strong>Angka bintang dan tanggal commit</strong> diambil 11 Desember 2026 dan tidak diperbarui otomatis.</li>
+        <li><strong>Empat repo ditandai <span class="tag dead">Mati</span></strong> — masih berfungsi, tapi jangan berharap perbaikan bug.</li>
+        <li><strong>DIME Wiki memblokir akses otomatis</strong> (HTTP 403 ke <code>curl</code>). Normal di peramban, tapi jangan jadikan target scraping.</li>
+        <li><strong>Beberapa tautan menuju platform pihak ketiga</strong> yang pernah mengubah atau menghentikan materinya. Kalau satu tautan tidak lagi sesuai, telusuri nama sumbernya.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <p>Disusun 11 Desember 2026. Setiap tautan diperiksa status HTTP-nya; setiap perintah pemasangan disalin dari README resmi paket.</p>
+    <p>Bebas dipakai dan diubah untuk keperluan belajar dan riset.</p>
+  </footer>
+
+</div>
+
+<script>
+// cat: did | psm | scm | learn | umbrella ; grp: sub-bucket
+const D = [
+  // ---------- DiD · R ----------
+  {cat:"did",grp:"g-did-r",n:"bcallaway11/did",u:"https://github.com/bcallaway11/did",s:430,l:"R",d:"2026-10-30",tags:["CRAN","heterogeneity-robust"],c:'install.packages("did")',t:"Callaway–Sant'Anna (2021). Paket acuan untuk staggered adoption + covariates."},
+  {cat:"did",grp:"g-did-r",n:"asheshrambachan/HonestDiD",u:"https://github.com/asheshrambachan/HonestDiD",s:262,l:"R",d:"2026-04-12",tags:["CRAN","sensitivitas"],c:'install.packages("HonestDiD")',t:"Sensitivity analysis Rambachan–Roth untuk pelanggaran parallel trends."},
+  {cat:"did",grp:"g-did-r",n:"kylebutts/did2s",u:"https://github.com/kylebutts/did2s",s:113,l:"R",d:"2026-09-20",tags:["CRAN","data besar"],c:'install.packages("did2s")',t:"Two-stage DiD (Gardner 2021). Cepat untuk data besar."},
+  {cat:"did",grp:"g-did-r",n:"pedrohcgs/DRDID",u:"https://github.com/pedrohcgs/DRDID",s:106,l:"R",d:"2026-11-07",tags:["GitHub-only","doubly robust"],c:'remotes::install_github("pedrohcgs/DRDID")',t:"DiD 2×2 dengan conditional parallel trends, doubly robust."},
+  {cat:"did",grp:"g-did-r",n:"xuyiqing/fect",u:"https://github.com/xuyiqing/fect",s:87,l:"R",d:"2026-12-07",tags:["CRAN"],c:'install.packages("fect")',t:"Interactive fixed effects / counterfactual estimation."},
+  {cat:"did",grp:"g-did-r",n:"setzler/DiDforBigData",u:"https://github.com/setzler/DiDforBigData",s:8,l:"R",d:"2024-06-16",tags:[],c:null,t:"Hemat memori untuk panel besar."},
+  {cat:"did",grp:"g-did-r",n:"gregorsteiner/StaggeredSynthDiD",u:"https://github.com/gregorsteiner/StaggeredSynthDiD",s:5,l:"R",d:"2025-06-11",tags:[],c:null,t:"Synthetic DiD pada staggered adoption."},
+  {cat:"did",grp:"g-did-r",n:"pedrohcgs/contdid",u:"https://github.com/pedrohcgs/contdid",s:4,l:"R",d:"2025-05-29",tags:[],c:null,t:"DiD dengan treatment kontinu (Callaway–Goodman-Bacon–Sant'Anna)."},
+  {cat:"did",grp:"g-did-r",n:"JoshuaAmmons/didgpu",u:"https://github.com/JoshuaAmmons/didgpu",s:3,l:"R",d:"2026-10-30",tags:[],c:null,t:"GPU-accelerated: CS, did_multiplegt_dyn, fect, HonestDiD."},
+
+  // ---------- DiD · Python ----------
+  {cat:"did",grp:"g-did-py",n:"igerber/diff-diff",u:"https://github.com/igerber/diff-diff",s:418,l:"Python",d:"2026-12-07",tags:["sklearn-like"],c:"pip install diff-diff",t:"Callaway–Sant'Anna, Synthetic DiD, Honest DiD, event study. Divalidasi terhadap R."},
+  {cat:"did",grp:"g-did-py",n:"brycewang-stanford/StatsPAI",u:"https://github.com/brycewang-stanford/StatsPAI",s:398,l:"Python",d:"2026-12-10",tags:["MCP server"],c:null,t:"Ekonometri kausal \"agent-native\": API terpadu, schema machine-readable, paritas R/Stata."},
+  {cat:"did",grp:"g-did-py",n:"py-econometrics/pyfixest",u:"https://github.com/py-econometrics/pyfixest",s:373,l:"Python",d:"2026-12-08",tags:["event study"],c:"pip install pyfixest",t:"Fixest-syntax di Python. Jembatan utama untuk event study di Python."},
+  {cat:"did",grp:"g-did-py",n:"bernardodionisi/differences",u:"https://github.com/bernardodionisi/differences",s:117,l:"Python",d:"2026-04-12",tags:["minim dependensi"],c:null,t:"DiD murni Python, dependensi minimal."},
+  {cat:"did",grp:"g-did-py",n:"szfzainab/causal-inference-toolkit",u:"https://github.com/szfzainab/causal-inference-toolkit",s:0,l:"Python",d:"2026-11-29",tags:["dari nol"],c:null,t:"DiD, event study, IV, RD, SCM dari nol; divalidasi lewat simulasi."},
+
+  // ---------- DiD · kode ----------
+  {cat:"did",grp:"g-did-code",n:"andrewchbaker/DiD_Codes",u:"https://github.com/andrewchbaker/DiD_Codes",s:51,l:"R",d:"2021-03-19",tags:[],c:null,t:"Kode untuk Baker, Larcker, Wang — \"How Much Should We Trust Staggered DiD Estimates?\""},
+  {cat:"did",grp:"g-did-code",n:"thegland/wooldid",u:"https://github.com/thegland/wooldid",s:22,l:"Stata",d:"2026-12-09",tags:["aktif"],c:"ssc install wooldid",t:"Estimator heterogeneity-robust TWFE untuk staggered onset."},
+  {cat:"did",grp:"g-did-code",n:"MemeMedianMode/Staggered-DiD-Example",u:"https://github.com/MemeMedianMode/Staggered-Difference-in-Differences-Example",s:19,l:"Stata",d:"2025-06-16",tags:["contoh"],c:null,t:"Data + kode contoh estimator heterogeneity-robust."},
+  {cat:"did",grp:"g-did-code",n:"pwya/staggered-did",u:"https://github.com/pwya/staggered-did",s:17,l:"Stata",d:"2026-08-04",tags:["8 estimator"],c:null,t:"8 estimator + diagnostik lewat satu perintah."},
+  {cat:"did",grp:"g-did-code",n:"raos-projects/workshop-2024",u:"https://github.com/raos-projects/causal-inference-workshop-2024",s:11,l:"Stata",d:"2024-08-27",tags:["video"],c:null,t:"Slide, rekaman video, latihan lokakarya Northwestern 2024."},
+  {cat:"did",grp:"g-did-code",n:"ccfang2/fdid",u:"https://github.com/ccfang2/fdid",s:6,l:"R",d:"2026-07-17",tags:[],c:null,t:"\"Making Event Study Plots Honest\" — pendekatan functional data."},
+
+  // ---------- PSM ----------
+  {cat:"psm",grp:"g-psm",n:"kosukeimai/MatchIt",u:"https://github.com/kosukeimai/MatchIt",s:241,l:"R",d:"2026-10-31",tags:["CRAN","standar"],c:'install.packages("MatchIt")',t:"Standar emas PSM di R: nearest-neighbor, optimal, full, CEM, subclassification."},
+  {cat:"psm",grp:"g-psm",n:"ngreifer/WeightIt",u:"https://github.com/ngreifer/WeightIt",s:136,l:"R",d:"2026-12-08",tags:["CRAN","weighting"],c:'install.packages("WeightIt")',t:"IPTW, overlap weights, entropy balancing. Pelengkap MatchIt."},
+  {cat:"psm",grp:"g-psm",n:"miaohancheng/pysmatch",u:"https://github.com/miaohancheng/pysmatch",s:120,l:"Python",d:"2026-11-12",tags:["paling lengkap"],c:"pip install pysmatch",t:"PSM paling lengkap di Python: tuning Optuna, CatBoost, visualisasi keseimbangan."},
+  {cat:"psm",grp:"g-psm",n:"ngreifer/cobalt",u:"https://github.com/ngreifer/cobalt",s:86,l:"R",d:"2026-11-24",tags:["CRAN","diagnostik"],c:'install.packages("cobalt")',t:"Love plot dan SMD untuk MatchIt/WeightIt."},
+  {cat:"psm",grp:"g-psm",n:"adriennekline/psmpy",u:"https://github.com/adriennekline/psmpy",s:62,l:"Python",d:"2025-11-12",tags:[],c:"pip install psmpy",t:"API ala sklearn, ringkas."},
+  {cat:"psm",grp:"g-psm",n:"kellieotto/pscore_match",u:"https://github.com/kellieotto/pscore_match",s:56,l:"Python",d:"2021-09-20",tags:["GitHub-only","Mati"],c:null,t:"Fungsional tapi tidak dirawat sejak 2021. TIDAK ada di PyPI — pip install akan gagal."},
+  {cat:"psm",grp:"g-psm",n:"wxwx1993/GPSmatching",u:"https://github.com/wxwx1993/GPSmatching",s:34,l:"R",d:"2025-02-21",tags:["kontinu"],c:null,t:"Generalized propensity score untuk exposure kontinu."},
+  {cat:"psm",grp:"g-psm",n:"shuyang-stat/multilevelMatching",u:"https://github.com/shuyang-stat/multilevelMatching",s:22,l:"R",d:"2019-12-01",tags:["Mati","3+ grup"],c:null,t:"Matching + subclassification untuk 3+ grup treatment."},
+  {cat:"psm",grp:"g-psm",n:"jbryer/TriMatch",u:"https://github.com/jbryer/TriMatch",s:12,l:"R",d:"2026-04-28",tags:["non-biner"],c:null,t:"PSM untuk treatment non-biner."},
+  {cat:"psm",grp:"g-psm",n:"gpapadog/DAPSm",u:"https://github.com/gpapadog/DAPSm",s:9,l:"R",d:"2019-05-16",tags:["Mati"],c:null,t:"Distance-adjusted PSM."},
+  {cat:"psm",grp:"g-psm",n:"py-econometrics/fastmatch",u:"https://github.com/py-econometrics/fastmatch",s:8,l:"Python",d:"2025-11-07",tags:["GitHub-only","GPU"],c:"pip install git+https://github.com/py-econometrics/fastmatch.git",t:"Matching estimator cepat (NN, Mahalanobis)."},
+  {cat:"psm",grp:"g-psm",n:"cran/PSweight",u:"https://github.com/cran/PSweight",s:1,l:"R",d:"2025-07-22",tags:["CRAN","weighting"],c:'install.packages("PSweight")',t:"Propensity score weighting, termasuk overlap weights."},
+
+  // ---------- SCM ----------
+  {cat:"scm",grp:"g-scm",n:"google/CausalImpact",u:"https://github.com/google/CausalImpact",s:1869,l:"R",d:"2026-03-31",tags:["CRAN","industri"],c:'install.packages("CausalImpact")',t:"Nenek moyang SCM terapan di industri (BSTS)."},
+  {cat:"scm",grp:"g-scm",n:"pymc-labs/CausalPy",u:"https://github.com/pymc-labs/CausalPy",s:1222,l:"Python",d:"2026-12-07",tags:["Bayesian"],c:"pip install CausalPy",t:"SCM + DiD + Interrupted Time Series. Paling aktif dirawat di Python."},
+  {cat:"scm",grp:"g-scm",n:"synth-inference/synthdid",u:"https://github.com/synth-inference/synthdid",s:319,l:"R",d:"2024-01-15",tags:["GitHub-only"],c:'devtools::install_github("synth-inference/synthdid")',t:"Synthetic DiD (Arkhangelsky dkk. 2021). TIDAK di CRAN."},
+  {cat:"scm",grp:"g-scm",n:"facebookincubator/GeoLift-Legacy",u:"https://github.com/facebookincubator/GeoLift-Legacy",s:272,l:"R",d:"2026-12-02",tags:["geo eksperimen"],c:null,t:"SCM untuk geo-lift eksperimen iklan (Meta)."},
+  {cat:"scm",grp:"g-scm",n:"OscarEngelbrektson/SyntheticControlMethods",u:"https://github.com/OscarEngelbrektson/SyntheticControlMethods",s:197,l:"Python",d:"2024-01-25",tags:["inference"],c:"pip install SyntheticControlMethods",t:"SCM dengan placebo test dan ratio test."},
+  {cat:"scm",grp:"g-scm",n:"ebenmichael/augsynth",u:"https://github.com/ebenmichael/augsynth",s:182,l:"R",d:"2026-09-04",tags:["GitHub-only","staggered"],c:'devtools::install_github("ebenmichael/augsynth")',t:"Augmented SCM (Ben-Michael dkk.). TIDAK di CRAN."},
+  {cat:"scm",grp:"g-scm",n:"xuyiqing/gsynth",u:"https://github.com/xuyiqing/gsynth",s:156,l:"R",d:"2026-10-26",tags:["CRAN","banyak unit"],c:'install.packages("gsynth")',t:"Generalized SCM (Xu 2017). Untuk banyak unit terawasi."},
+  {cat:"scm",grp:"g-scm",n:"edunford/tidysynth",u:"https://github.com/edunford/tidysynth",s:122,l:"R",d:"2023-05-20",tags:["CRAN","tidyverse"],c:'install.packages("tidysynth")',t:"SCM bergaya tidyverse."},
+  {cat:"scm",grp:"g-scm",n:"sdfordham/pysyncon",u:"https://github.com/sdfordham/pysyncon",s:85,l:"Python",d:"2026-12-06",tags:[],c:"python -m pip install pysyncon",t:"Abadie + augmented + diagonal SCM."},
+  {cat:"scm",grp:"g-scm",n:"nppackages/scpi",u:"https://github.com/nppackages/scpi",s:45,l:"R",d:"2026-10-30",tags:["CRAN","interval prediksi"],c:'install.packages("scpi")',t:"SCM + inference (Cattaneo dkk.). Juga ada versi Python dan Stata."},
+  {cat:"scm",grp:"g-scm",n:"nilshg/SynthControl.jl",u:"https://github.com/nilshg/SynthControl.jl",s:39,l:"Julia",d:"2025-10-23",tags:[],c:null,t:"SCM di Julia."},
+  {cat:"scm",grp:"g-scm",n:"d2cml-ai/synthdid.py",u:"https://github.com/d2cml-ai/synthdid.py",s:26,l:"Python",d:"2026-03-25",tags:["staggered","bobot"],c:"pip install synthdid",t:"Port synthdid ke Python, block & staggered, visualisasi bobot."},
+  {cat:"scm",grp:"g-scm",n:"py-econometrics/synthlearners",u:"https://github.com/py-econometrics/synthlearners",s:24,l:"Python",d:"2026-03-22",tags:["cepat"],c:"uv add synthlearners",t:"Estimator SCM cepat untuk panel."},
+  {cat:"scm",grp:"g-scm",n:"cran/Synth",u:"https://github.com/cran/Synth",s:12,l:"R",d:"2026-04-29",tags:["CRAN","asli"],c:'install.packages("Synth")',t:"Paket asli Abadie–Diamond–Hainmueller."},
+  {cat:"scm",grp:"g-scm",n:"JBris/synthetic-control-pymc",u:"https://github.com/JBris/synthetic-control-pymc",s:6,l:"Python",d:"2024-02-03",tags:["tutorial"],c:null,t:"Notebook tutorial SCM dengan PyMC."},
+  {cat:"scm",grp:"g-scm",n:"yo5uke/coresynth",u:"https://github.com/yo5uke/coresynth",s:4,l:"R",d:"2026-11-23",tags:["6 metode"],c:null,t:"Satu formula interface untuk SCM, SDID, GSC, MC, TASC, SI."},
+
+  // ---------- Blog utama ----------
+  {cat:"learn",grp:"g-learn-main",n:"Asjad Naqvi — The DiD Repository",u:"https://asjadnaqvi.github.io/DiD/",s:null,l:"",d:"2026-12-06",tags:["hub software","paling lengkap"],c:null,t:"Halaman terpisah untuk paket Stata, R, Python, Julia, plus halaman kode dengan contoh. Ada esai \"The DiD renaissance\" dan panduan memilih estimator.",w:"Terlengkap yang ada. Metadata paket ditinjau setiap kali registry berubah."},
+  {cat:"learn",grp:"g-learn-main",n:"Pedro Sant'Anna — DiD Resources",u:"https://psantanna.com/did-resources/",s:null,l:"",d:null,tags:["kursus 14 kuliah","JEL guide"],c:null,t:"Kursus 14 kuliah lengkap + JEL Practitioner's Guide \"Difference-in-Differences Designs\" dengan workflow R dan Stata serta code appendix.",w:"Satu-satunya materi yang menutup DiD modern dari 2×2 sampai treatment on/off secara sistematis."},
+  {cat:"learn",grp:"g-learn-main",n:"Scott Cunningham — The Mixtape (edisi 2)",u:"https://mixtape.scunning.com/",s:null,l:"",d:null,tags:["R + Stata","buku"],c:null,t:"Bab 9 DiD fundamentals, Bab 10 complex DiD designs, Bab 11 synthetic control. Kode R dan Stata.",w:"Rujukan standar di banyak program PhD."},
+  {cat:"learn",grp:"g-learn-main",n:"Matheus Facure — Causal Inference for the Brave and True",u:"https://matheusfacure.github.io/python-causality-handbook/landing-page.html",s:null,l:"",d:null,tags:["Python","ketiga metode"],c:null,t:"Bab 10 matching, 11 propensity score, 13 DiD, 15 synthetic control, 24 \"The DiD Saga\", 25 synthetic DiD.",w:"Satu-satunya buku yang menutup ketiga metode dengan rapi dalam Python."},
+  {cat:"learn",grp:"g-learn-main",n:"Nick Huntington-Klein — The Effect",u:"https://theeffectbook.net/",s:null,l:"",d:null,tags:["desain riset","DAG"],c:null,t:"Bab 14 matching, Bab 18 difference-in-differences.",w:"Fokus desain riset dan DAG, bukan software. Bagus untuk berpikir sebelum mengoding."},
+
+  // ---------- Blog lain ----------
+  {cat:"learn",grp:"g-learn-more",n:"Kyle Butts",u:"https://kylebutts.com/blog/",s:null,l:"",d:null,tags:["DiD","SCM"],c:null,t:"\"Placebo treatment distributions in DiD and synthetic control\" (Nov 2026), \"Factor Models and Synthetic Control\", \"DiD: Unit vs Group FEs\", \"Non-traditional Diff-in-Diff\", \"A note on did2s syntax\"."},
+  {cat:"learn",grp:"g-learn-more",n:"Brantly Callaway",u:"https://bcallaway11.github.io/",s:null,l:"",d:null,tags:["DiD kontinu"],c:null,t:"Slide mini-course \"DiD with a Continuous Treatment\", kode, paper soal bad controls dan parallel trends."},
+  {cat:"learn",grp:"g-learn-more",n:"Andrew Heiss",u:"https://www.andrewheiss.com/blog/",s:null,l:"",d:null,tags:["Bayesian","propensity score"],c:null,t:"Tutorial Bayesian propensity score dan IPW (Des 2021), IPW untuk treatment kontinu, marginal structural models, diagnostik TWFE ala Pamela Jakiela."},
+  {cat:"learn",grp:"g-learn-more",n:"Jonathan Roth",u:"https://www.jonathandroth.com/",s:null,l:"",d:null,tags:["pre-trends"],c:null,t:"Makalah dan kode soal pre-trends, HonestDiD, random treatment timing."},
+  {cat:"learn",grp:"g-learn-more",n:"Fernando Rios-Avila — Playing with Stata",u:"https://friosavila.github.io/playingwithstata/",s:null,l:"",d:null,tags:["Stata"],c:null,t:"Trik implementasi DiD dan panel di Stata."},
+  {cat:"learn",grp:"g-learn-more",n:"World Bank DIME Wiki",u:"https://dimewiki.worldbank.org/Difference-in-Differences",s:null,l:"",d:null,tags:["checklist","ketiga metode"],c:null,t:"Halaman bergaya checklist operasional untuk DiD, PSM, dan SCM. Catatan: memblokir akses otomatis (403), normal di peramban."},
+  {cat:"learn",grp:"g-learn-more",n:"World Bank Development Impact",u:"https://blogs.worldbank.org/impactevaluations",s:null,l:"",d:null,tags:["terapan"],c:null,t:"Diskusi terapan evaluasi dampak."},
+  {cat:"learn",grp:"g-learn-more",n:"Scott Cunningham — newsletter",u:"https://causalinf.substack.com/",s:null,l:"",d:null,tags:["newsletter"],c:null,t:"Ekonometri kausal + alur kerja AI untuk riset (~29k pelanggan)."},
+  {cat:"learn",grp:"g-learn-more",n:"R-bloggers",u:"https://www.r-bloggers.com/",s:null,l:"",d:null,tags:["agregator"],c:null,t:"Cari \"difference-in-differences\", \"MatchIt\", \"synthdid\" untuk tutorial komunitas."},
+
+  // ---------- Daftar resmi ----------
+  {cat:"learn",grp:"g-learn-lists",n:"CRAN Task View: Causal Inference",u:"https://cran.r-project.org/web/views/CausalInference.html",s:null,l:"R",d:null,tags:["resmi"],c:null,t:"Daftar paket R kausal inferensi yang dikurasi CRAN, diperbarui berkala."},
+  {cat:"learn",grp:"g-learn-lists",n:"CRAN Task View: Econometrics",u:"https://cran.r-project.org/web/views/Econometrics.html",s:null,l:"R",d:null,tags:["resmi"],c:null,t:"Paket ekonometri R secara umum."},
+  {cat:"learn",grp:"g-learn-lists",n:"Mastering Metrics",u:"https://jrnold.github.io/masteringmetrics/",s:80,l:"R",d:"2023-04-18",tags:["buku"],c:null,t:"Kode R untuk Angrist & Pischke Mastering Metrics."},
+
+  // ---------- Payung ----------
+  {cat:"umbrella",grp:"g-umbrella",n:"py-why/dowhy",u:"https://github.com/py-why/dowhy",s:8435,l:"Python",d:"2026-12-07",tags:["grafik kausal"],c:"pip install dowhy",t:"Grafik kausal + estimasi efek, bahasa terpadu untuk asumsi kausal."},
+  {cat:"umbrella",grp:"g-umbrella",n:"py-why/EconML",u:"https://github.com/py-why/EconML",s:4871,l:"Python",d:"2026-11-23",tags:["DML","Microsoft"],c:"pip install econml",t:"Double machine learning dan estimasi efek heterogen."},
+  {cat:"umbrella",grp:"g-umbrella",n:"rguo12/awesome-causality-algorithms",u:"https://github.com/rguo12/awesome-causality-algorithms",s:3310,l:"",d:"2026-11-16",tags:["awesome"],c:null,t:"Indeks algoritma pembelajaran kausalitas dari data."},
+  {cat:"umbrella",grp:"g-umbrella",n:"paulgp/applied-methods-phd",u:"https://github.com/paulgp/applied-methods-phd",s:2277,l:"TeX",d:"2026-04-30",tags:["kursus Yale"],c:null,t:"Kursus Yale Applied Empirical Methods."},
+  {cat:"umbrella",grp:"g-umbrella",n:"hanlulong/awesome-ai-for-economists",u:"https://github.com/hanlulong/awesome-ai-for-economists",s:744,l:"",d:"2026-11-07",tags:["AI + ekonomi"],c:null,t:"Tools dan skill AI untuk riset ekonomi."},
+  {cat:"umbrella",grp:"g-umbrella",n:"scunning1975/mixtape",u:"https://github.com/scunning1975/mixtape",s:486,l:"TeX",d:"2025-11-17",tags:["data + kode"],c:null,t:"Data dan program untuk Causal Inference: The Mixtape."},
+  {cat:"umbrella",grp:"g-umbrella",n:"Mixtape-Sessions/Causal-Inference-1",u:"https://github.com/Mixtape-Sessions/Causal-Inference-1",s:348,l:"TeX",d:"2026-08-04",tags:["sesi"],c:null,t:"Sesi Mixtape Causal Inference 1."},
+  {cat:"umbrella",grp:"g-umbrella",n:"Mixtape-Sessions/Advanced-DID",u:"https://github.com/Mixtape-Sessions/Advanced-DID",s:199,l:"HTML",d:"2025-08-25",tags:["sesi"],c:null,t:"Sesi Mixtape Advanced DiD."},
+  {cat:"umbrella",grp:"g-umbrella",n:"xuyiqing/panelView",u:"https://github.com/xuyiqing/panelView",s:53,l:"R",d:"2026-05-20",tags:["visualisasi","CRAN"],c:'install.packages("panelView")',t:"Visualisasi struktur panel. Sangat membantu sebelum estimasi."},
+  {cat:"umbrella",grp:"g-umbrella",n:"Jill0099/causal-inference-mixtape",u:"https://github.com/Jill0099/causal-inference-mixtape",s:18,l:"Python",d:"2026-08-12",tags:["skill Claude Code"],c:null,t:"Skill untuk DiD/RDD/IV/SCM/matching, template Python + R + Stata."},
+  {cat:"umbrella",grp:"g-umbrella",n:"borusyak/did_imputation",u:"https://github.com/borusyak/did_imputation",s:205,l:"Stata",d:"2023-11-22",tags:["event study"],c:null,t:"Estimasi, testing, dan plotting event study yang efisien."},
+];
+
+const grid = {};
+function el(html){const d=document.createElement("div"); d.innerHTML=html.trim(); return d.firstChild;}
+
+function card(o){
+  const tags = (o.tags||[]).map(t=>{
+    let cls="tag";
+    if(t==="CRAN") cls+=" cran";
+    else if(t==="GitHub-only") cls+=" gh";
+    else if(t==="Mati") cls+=" dead";
+    return `<span class="${cls}">${t}</span>`;
+  }).join("");
+  const lang = o.l ? `<span class="tag lang">${o.l}</span>` : "";
+  const stars = o.s!==null && o.s!==undefined ? `<span class="stars">★ ${o.s.toLocaleString("id-ID")}</span>` : "";
+  const date = o.d ? `<span class="date">commit ${o.d}</span>` : "";
+  const cmd = o.c ? `<code class="cmd">${o.c.replace(/</g,"&lt;").replace(/>/g,"&gt;")}</code>` : "";
+  const why = o.w ? `<div class="why"><b>Kenapa penting:</b> ${o.w}</div>` : "";
+  return `<div class="card">
+    <div class="card-top">
+      <a class="name" href="${o.u}" target="_blank" rel="noopener">${o.n}</a>
+      ${stars}
+    </div>
+    <p>${o.t}</p>
+    ${why}
+    ${cmd}
+    <div class="tags">${lang}${tags}${date}</div>
+  </div>`;
+}
+
+function bitem(o){
+  const tags=(o.tags||[]).map(t=>`<span class="tag">${t}</span>`).join("");
+  const why=o.w?`<div class="why"><b>Kenapa penting:</b> ${o.w}</div>`:"";
+  return `<div class="bitem">
+    <a href="${o.u}" target="_blank" rel="noopener">${o.n}</a>
+    <p>${o.t}</p>
+    ${why}
+    <div class="tags" style="margin-top:9px">${tags}</div>
+  </div>`;
+}
+
+function render(){
+  Object.values(grid).forEach(g=>g.innerHTML="");
+  D.forEach(o=>{
+    const g = grid[o.grp]; if(!g) return;
+    g.appendChild(el(o.cat==="learn" ? bitem(o) : card(o)));
+  });
+}
+
+function apply(){
+  const q = document.getElementById("q").value.trim().toLowerCase();
+  const f = document.querySelector('.tab[aria-pressed="true"]').dataset.f;
+  let shown = 0, total = 0;
+  D.forEach(o=>{
+    total++;
+    const hitF = f==="all" || o.cat===f || (f==="learn" && o.cat==="learn");
+    const hay = [o.n,o.t,o.l,(o.tags||[]).join(" "),o.c||"",o.w||""].join(" ").toLowerCase();
+    const hitQ = !q || hay.includes(q);
+    const vis = hitF && hitQ;
+    if(vis) shown++;
+    const cardEl = grid[o.grp] ? grid[o.grp].children[D.filter(x=>x.grp===o.grp).indexOf(o)] : null;
+    if(cardEl) cardEl.style.display = vis ? "" : "none";
+  });
+  // hide empty sections/groups
+  document.querySelectorAll(".grid, .blist").forEach(g=>{
+    const any = Array.from(g.children).some(c=>c.style.display!=="none");
+    g.style.display = any ? "" : "none";
+    const h = g.previousElementSibling;
+    if(h && h.tagName==="H3") h.style.display = any ? "" : "none";
+  });
+  document.querySelectorAll("section").forEach(s=>{
+    const inner = s.querySelector(".grid, .blist");
+    if(!inner) return;
+    const any = Array.from(s.querySelectorAll(".grid, .blist"))
+      .some(g=>Array.from(g.children).some(c=>c.style.display!=="none"));
+    s.style.display = any ? "" : "none";
+  });
+  document.getElementById("count").textContent =
+    (q||f!=="all") ? `Menampilkan ${shown} dari ${total} entri` : `${total} entri`;
+}
+
+document.querySelectorAll(".tab").forEach(b=>{
+  b.addEventListener("click",()=>{
+    document.querySelectorAll(".tab").forEach(x=>x.setAttribute("aria-pressed","false"));
+    b.setAttribute("aria-pressed","true");
+    apply();
+  });
+});
+document.getElementById("q").addEventListener("input",apply);
+
+Object.keys({}).forEach(()=>{});
+["g-did-r","g-did-py","g-did-code","g-psm","g-scm","g-learn-main","g-learn-more","g-learn-lists","g-umbrella"].forEach(id=>{
+  grid[id]=document.getElementById(id);
+});
+render();
+apply();
+</script>
+</body>
+</html>
